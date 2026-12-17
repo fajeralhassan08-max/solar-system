@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبر نفسك — معرض النظام الشمسي</title>
+<style>
+@font-face { font-family: B; font-weight: 800; src: url(baloo-bhaijaan-2-arabic-800-normal.woff2) format('woff2'); }
+@font-face { font-family: B; font-weight: 500; src: url(baloo-bhaijaan-2-arabic-500-normal.woff2) format('woff2'); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: B, Tahoma, sans-serif; color: #fff;
+  background: radial-gradient(circle at 80% 10%, #3a1f78 0, transparent 40%), radial-gradient(circle at 10% 90%, #08406b 0, transparent 45%), #070a24; }
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .7;
+  background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 40% 80%, #fff, transparent), radial-gradient(1px 1px at 85% 65%, #fff, transparent), radial-gradient(1px 1px at 10% 60%, #fff, transparent);
+  background-size: 300px 300px; }
+.wrap { position: relative; max-width: 560px; margin: 0 auto; padding: 22px 16px 40px; }
+h1 { margin: 0; text-align: center; font-size: 30px; color: #FFD54F; }
+.sub { text-align: center; margin: 2px 0 14px; color: #BDEBFF; font-size: 17px; }
+.bar { height: 12px; background: rgba(255,255,255,.12); border-radius: 9px; overflow: hidden; margin-bottom: 14px; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(270deg, #FFD54F, #00E5FF); transition: width .4s; }
+.card { background: linear-gradient(160deg, rgba(30,36,80,.95), rgba(12,14,40,.95)); border: 3px solid #00E5FF; border-radius: 24px; padding: 18px; box-shadow: 0 0 24px rgba(0,229,255,.35); }
+.num { color: #BDEBFF; font-size: 15px; }
+.q { font-size: 23px; font-weight: 800; margin: 4px 0 14px; line-height: 1.5; }
+.opts { display: grid; gap: 10px; }
+button.o { font: inherit; font-size: 20px; font-weight: 800; color: #fff; text-align: start; padding: 12px 16px; border-radius: 16px; border: 2px solid rgba(189,235,255,.4); background: rgba(255,255,255,.06); cursor: pointer; }
+button.o:active { transform: scale(.98); }
+button.o.right { background: #2E9A49; border-color: #7CF29A; }
+button.o.wrong { background: #A33; border-color: #f88; }
+.why { margin-top: 12px; background: rgba(255,213,79,.12); border-radius: 14px; padding: 8px 12px; color: #FFE9A8; font-size: 17px; }
+.next { margin-top: 14px; width: 100%; font: inherit; font-weight: 800; font-size: 20px; padding: 12px; border: 0; border-radius: 16px; background: linear-gradient(135deg, #FF6B6B, #FF9800); color: #fff; cursor: pointer; }
+.res { text-align: center; }
+.pct { font-size: 72px; font-weight: 800; color: #FFD54F; line-height: 1.1; }
+.badge { font-size: 64px; }
+.res p { font-size: 20px; line-height: 1.6; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚀 اختبر نفسك</h1>
+  <div class="sub">معرض النظام الشمسي • زمن دوران الكواكب حول الشمس</div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card" id="quiz">
+    <div class="num" id="num"></div>
+    <div class="q" id="q"></div>
+    <div class="opts" id="opts"></div>
+    <div class="why hidden" id="why"></div>
+    <button class="next hidden" id="next">التالي ⬅</button>
+  </div>
+  <div class="card res hidden" id="res"></div>
+</div>
+<script>
+{
+  const Q = [
+    { q: 'أيّ الكواكب الثلاثة يكمل دورته حول الشمس في أقصر زمن؟', o: ['عطارد', 'الأرض', 'نبتون'], a: 0, w: 'عطارد هو الأقرب إلى الشمس، فيكمل دورته في ٨٨ يومًا فقط.' },
+    { q: 'كم يومًا تحتاج الأرض لتكمل دورتها حول الشمس؟', o: ['٨٨ يومًا', '٣٦٥ يومًا', '١٦٥ يومًا'], a: 1, w: 'تحتاج الأرض ٣٦٥ يومًا، أي سنة واحدة.' },
+    { q: 'كم يحتاج نبتون ليكمل دورته حول الشمس؟', o: ['١٦٥ يومًا', '٣٦٥ يومًا', '١٦٥ سنة'], a: 2, w: 'نبتون بعيد جدًا عن الشمس، فيحتاج ١٦٥ سنة!' },
+    { q: 'رتّب الكواكب من الأقصر زمنًا إلى الأطول زمنًا في دورتها حول الشمس:', o: ['نبتون ← الأرض ← عطارد', 'عطارد ← الأرض ← نبتون', 'الأرض ← عطارد ← نبتون'], a: 1, w: 'عطارد (٨٨ يومًا) ← الأرض (٣٦٥ يومًا) ← نبتون (١٦٥ سنة).' },
+    { q: 'كلما ابتعد الكوكب عن الشمس، فإن الزمن الذي يحتاجه ليكمل دورته:', o: ['يزداد', 'يقلّ', 'يبقى كما هو'], a: 0, w: 'كلما ابتعد الكوكب عن الشمس احتاج زمنًا أطول ليكمل دورته.' }
+  ];
+  const $ = (i) => document.getElementById(i);
+  let i = 0, score = 0;
+  const AC = window.AudioContext || window.webkitAudioContext; let ac;
+  const beep = (ok) => { try { ac = ac || new AC(); const n = ac.currentTime; (ok ? [523, 659, 784] : [300, 230]).forEach((f, k) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(.18, n + k * .1); g.gain.exponentialRampToValueAtTime(.001, n + k * .1 + .25); o.connect(g).connect(ac.destination); o.start(n + k * .1); o.stop(n + k * .1 + .3); }); } catch (e) {} };
+  function show() {
+    const x = Q[i];
+    $('num').textContent = 'السؤال ' + (i + 1).toLocaleString('ar-EG') + ' من ' + Q.length.toLocaleString('ar-EG');
+    $('q').textContent = x.q;
+    $('bar').style.width = (i / Q.length) * 100 + '%';
+    $('why').classList.add('hidden'); $('next').classList.add('hidden');
+    $('opts').innerHTML = '';
+    x.o.forEach((t, k) => {
+      const b = document.createElement('button'); b.className = 'o'; b.textContent = t;
+      b.onclick = () => {
+        if ($('opts').dataset.done === '1') return; $('opts').dataset.done = '1';
+        const ok = k === x.a; if (ok) score++; beep(ok);
+        [...$('opts').children].forEach((c, j) => { if (j === x.a) c.classList.add('right'); else if (c === b) c.classList.add('wrong'); });
+        $('why').textContent = (ok ? '✅ أحسنت! ' : '💡 ') + x.w; $('why').classList.remove('hidden');
+        $('next').textContent = i + 1 < Q.length ? 'التالي ⬅' : 'النتيجة 🏁'; $('next').classList.remove('hidden');
+      };
+      $('opts').appendChild(b);
+    });
+    $('opts').dataset.done = '0';
+  }
+  $('next').onclick = () => { i++; if (i < Q.length) show(); else result(); };
+  function result() {
+    $('bar').style.width = '100%';
+    const pct = Math.round((score / Q.length) * 100), pass = pct >= 80;
+    $('quiz').classList.add('hidden');
+    const r = $('res'); r.classList.remove('hidden');
+    r.innerHTML = '<div class="badge">' + (pass ? '🏅' : '🪐') + '</div><div class="pct">' + pct.toLocaleString('ar-EG') + '٪</div>' +
+      '<p>' + (pass ? 'رائع يا رائد الفضاء! حققت الهدف 🎯<br>تعرف أن الكوكب كلما ابتعد عن الشمس احتاج زمنًا أطول ليكمل دورته.' : 'لم تصل إلى ٨٠٪ بعد. ارجع إلى المعرض وراقب المدارات، ثم حاول مرة أخرى 💪') + '</p>' +
+      '<button class="next" id="again">🔁 أعد الاختبار</button>';
+    $('again').onclick = () => { i = 0; score = 0; r.classList.add('hidden'); $('quiz').classList.remove('hidden'); show(); };
+    beep(pass);
+  }
+  show();
+}
+</script>
+</body>
+</html>
